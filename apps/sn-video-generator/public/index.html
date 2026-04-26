@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SN Video Generator</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>SN Video Generator</h1>
+        <p class="tagline">
+          Generate a Remotion video project from a simple form. Powered by the
+          <code>launchpad</code> template and the shared
+          <code>FadeIn</code>, <code>SlideUp</code>, and
+          <code>TextReveal</code> components.
+        </p>
+      </header>
+
+      <form id="video-form" autocomplete="off">
+        <label>
+          <span>Project name</span>
+          <input
+            type="text"
+            name="projectName"
+            placeholder="e.g. product-launch"
+            required
+          />
+          <small>Lowercase letters, numbers and dashes — used as the folder name.</small>
+        </label>
+
+        <fieldset class="aspect">
+          <legend>Video size</legend>
+          <label class="radio">
+            <input type="radio" name="aspect" value="16:9" checked />
+            <span>16:9 <small>(1920×1080)</small></span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="aspect" value="9:16" />
+            <span>9:16 <small>(1080×1920)</small></span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="aspect" value="1:1" />
+            <span>1:1 <small>(1080×1080)</small></span>
+          </label>
+        </fieldset>
+
+        <label>
+          <span>Title</span>
+          <input type="text" name="title" placeholder="Introducing SuperApp" required />
+        </label>
+
+        <label>
+          <span>Subtitle</span>
+          <input
+            type="text"
+            name="subtitle"
+            placeholder="The fastest way to ship your product"
+            required
+          />
+        </label>
+
+        <div class="features">
+          <label>
+            <span>Feature 1</span>
+            <input type="text" name="feature1" placeholder="Blazing fast" required />
+          </label>
+          <label>
+            <span>Feature 2</span>
+            <input type="text" name="feature2" placeholder="Beautifully designed" required />
+          </label>
+          <label>
+            <span>Feature 3</span>
+            <input type="text" name="feature3" placeholder="Works everywhere" required />
+          </label>
+        </div>
+
+        <label>
+          <span>Call-to-action</span>
+          <input type="text" name="cta" placeholder="Get started today" required />
+        </label>
+
+        <label>
+          <span>Duration (seconds)</span>
+          <input
+            type="number"
+            name="duration"
+            min="1"
+            max="60"
+            step="1"
+            value="8"
+            required
+          />
+          <small>Between 1 and 60 seconds. 30fps.</small>
+        </label>
+
+        <button type="submit" id="submit">Create Video</button>
+      </form>
+
+      <section id="result" hidden>
+        <h2>Video project created</h2>
+        <p id="result-message"></p>
+        <pre id="result-commands"></pre>
+      </section>
+
+      <section id="error" class="error" hidden>
+        <h2>Something went wrong</h2>
+        <p id="error-message"></p>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

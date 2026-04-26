@@ -54,27 +54,79 @@ pnpm render
 
 ---
 
+## SN Video Generator (beginner-friendly web UI)
+
+A simple web form that scaffolds a new Remotion video project for you — no
+CLI prompts, no TypeScript. Point, click, render.
+
+```bash
+# 1. Install dependencies (once)
+pnpm install
+
+# 2. Start the SN Video Generator web UI
+pnpm sn
+```
+
+Open <http://localhost:4010> in your browser. Fill in:
+
+- **Project name** — folder name under `videos/` (e.g. `product-launch`)
+- **Video size** — `16:9`, `9:16`, or `1:1`
+- **Title**, **Subtitle**, **3 feature texts**, **CTA**
+- **Duration** — total seconds (1–60, 30fps)
+
+Click **Create Video**. The app copies `videos/_template/` to
+`videos/<your-name>/`, wires your text into a single
+`src/content.config.ts`, and generates an `IntroScene` that uses the shared
+`FadeIn`, `SlideUp`, and `TextReveal` components.
+
+After creation, the UI prints the exact commands to run. You can also run
+them manually:
+
+```bash
+# Preview in Remotion Studio (interactive timeline)
+pnpm remotion --filter=@launchpad/<YourProjectName>
+
+# Preview with the Next.js player
+pnpm dev --filter=@launchpad/<YourProjectName>
+
+# Render to MP4 (outputs to videos/<your-name>/out/<YourProjectName>Full.mp4)
+pnpm render --filter=@launchpad/<YourProjectName>
+```
+
+To change the video content later, edit
+`videos/<your-name>/src/content.config.ts` — that single file controls the
+title, subtitle, features, CTA, and duration.
+
+> The web UI is the MVP called **SN Video Generator**. It does **not** add a
+> database, login, or AI — it just translates a form into a Remotion project
+> using the existing Launchpad template and shared components.
+
+---
+
 ## Project Structure
 
 ```
 launchpad/
+├── apps/
+│   └── sn-video-generator/ # Beginner-friendly web UI (pnpm sn)
 ├── packages/
-│   ├── shared/         # Reusable components (FadeIn, SlideUp, TextReveal)
-│   └── assets/         # Brand assets (colors, fonts, sounds)
+│   ├── shared/             # Reusable components (FadeIn, SlideUp, TextReveal)
+│   └── assets/             # Brand assets (colors, fonts, sounds)
 ├── videos/
-│   ├── _template/      # Template for new videos
-│   └── cuabench/       # Example video project
+│   ├── _template/          # Template for new videos
+│   └── cuabench/           # Example video project
 ├── scripts/
-│   └── create-video.ts # CLI to scaffold new videos
-└── docs/               # Documentation
+│   ├── create-video.ts     # CLI to scaffold new videos
+│   └── lib/scaffold.ts     # Shared scaffolding helpers
+└── docs/                   # Documentation
 ```
 
 ---
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
+| Package             | Description                            |
+| ------------------- | -------------------------------------- |
 | `@launchpad/shared` | Reusable Remotion components and hooks |
 | `@launchpad/assets` | Brand colors, fonts, and sound effects |
 
@@ -114,13 +166,14 @@ See [Claude Code Workflow](./docs/CLAUDE_CODE_WORKFLOW.md) for details.
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `pnpm create-video` | Create a new video project |
-| `pnpm remotion` | Open Remotion Studio |
-| `pnpm dev` | Start Next.js preview |
-| `pnpm render` | Render video locally |
-| `pnpm build` | Build all packages |
+| Command             | Description                                  |
+| ------------------- | -------------------------------------------- |
+| `pnpm sn`           | Launch the SN Video Generator web UI         |
+| `pnpm create-video` | Create a new video project (interactive CLI) |
+| `pnpm remotion`     | Open Remotion Studio                         |
+| `pnpm dev`          | Start Next.js preview                        |
+| `pnpm render`       | Render video locally                         |
+| `pnpm build`        | Build all packages                           |
 
 ---
 
