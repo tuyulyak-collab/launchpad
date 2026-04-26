@@ -1,11 +1,12 @@
 import { AbsoluteFill, Sequence, useCurrentFrame, interpolate } from "remotion";
 import { LayerRenderer } from "./LayerRenderer";
-import type { Scene } from "./schema";
+import type { Scene, Theme } from "./schema";
 
 interface Props {
   scene: Scene;
   startFrame: number;
   durationInFrames: number;
+  theme?: Theme;
 }
 
 /**
@@ -16,18 +17,24 @@ export const SceneRenderer: React.FC<Props> = ({
   scene,
   startFrame,
   durationInFrames,
+  theme,
 }) => {
   return (
     <Sequence from={startFrame} durationInFrames={durationInFrames}>
-      <SceneInner scene={scene} durationInFrames={durationInFrames} />
+      <SceneInner
+        scene={scene}
+        durationInFrames={durationInFrames}
+        theme={theme}
+      />
     </Sequence>
   );
 };
 
-const SceneInner: React.FC<{ scene: Scene; durationInFrames: number }> = ({
-  scene,
-  durationInFrames,
-}) => {
+const SceneInner: React.FC<{
+  scene: Scene;
+  durationInFrames: number;
+  theme?: Theme;
+}> = ({ scene, theme }) => {
   const frame = useCurrentFrame();
   let opacity = 1;
   if (scene.transitionIn === "fade" && scene.transitionDurationFrames > 0) {
@@ -44,7 +51,7 @@ const SceneInner: React.FC<{ scene: Scene; durationInFrames: number }> = ({
       style={{ backgroundColor: scene.backgroundColor, opacity }}
     >
       {scene.layers.map((layer) => (
-        <LayerRenderer key={layer.id} layer={layer} />
+        <LayerRenderer key={layer.id} layer={layer} theme={theme} />
       ))}
     </AbsoluteFill>
   );

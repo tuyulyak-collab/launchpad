@@ -5,15 +5,19 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { StudioComposition } from "../../remotion/studio/StudioComposition";
 import {
   ASPECT_OPTIONS,
+  DEFAULT_THEME,
   FONT_OPTIONS,
   FPS_OPTIONS,
   RESOLUTION_OPTIONS,
   TEMPLATES,
+  THEME_PRESETS,
   animationSchema,
+  colorRoleSchema,
   dimensionsFor,
   totalDurationFrames,
   type Animation,
   type Aspect,
+  type ColorRole,
   type FontFamily,
   type ImageLayer,
   type Layer,
@@ -22,11 +26,16 @@ import {
   type ShapeLayer,
   type StudioProject,
   type TextLayer,
+  type Theme,
   type Transition,
 } from "../../remotion/studio/schema";
 import styles from "./studio.module.css";
 
-type Status = { kind: "idle" | "working" | "success" | "error"; message: string };
+type Status = {
+  kind: "idle" | "working" | "success" | "error";
+  message: string;
+  progress?: number; // 0-1 while working
+};
 
 const uid = (prefix: string) =>
   `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
@@ -172,6 +181,18 @@ export default function StudioPage() {
   const setResolution = (r: Resolution) => setProject((p) => ({ ...p, resolution: r }));
   const setFps = (fps: 24 | 30 | 60) => setProject((p) => ({ ...p, fps }));
 
+  const setThemeSlot = (slot: keyof Theme, value: string) =>
+    setProject((p) => ({
+      ...p,
+      theme: { ...(p.theme ?? DEFAULT_THEME), [slot]: value },
+    }));
+
+  const applyThemePreset = (id: string) => {
+    const preset = THEME_PRESETS.find((t) => t.id === id);
+    if (!preset) return;
+    setProject((p) => ({ ...p, theme: { ...preset.theme } }));
+  };
+
   // ---------- Scenes ----------
   const addScene = () => {
     const newScene = defaultScene(`Scene ${project.scenes.length + 1}`);
@@ -304,18 +325,57 @@ export default function StudioPage() {
 
   // ---------- Export MP4 ----------
   const exportMp4 = useCallback(async () => {
-    setStatus({ kind: "working", message: "Rendering MP4 on the server…" });
+    setStatus({
+      kind: "working",
+      message: "Queueing render…",
+      progress: 0,
+    });
     try {
-      const res = await fetch("/api/render", {
+      const createRes = await fetch("/api/render-jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(project),
       });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Render failed (HTTP ${res.status})`);
+      if (!createRes.ok) {
+        const text = await createRes.text();
+        throw new Error(text || `Render failed (HTTP ${createRes.status})`);
       }
-      const blob = await res.blob();
+      const { jobId } = (await createRes.json()) as { jobId: string };
+
+      // poll status
+      while (true) {
+        await new Promise((r) => setTimeout(r, 500));
+        const stRes = await fetch(`/api/render-jobs/${jobId}`, {
+          cache: "no-store",
+        });
+        if (!stRes.ok) {
+          throw new Error(`Lost job ${jobId} (HTTP ${stRes.status})`);
+        }
+        const st = (await stRes.json()) as {
+          status: "queued" | "rendering" | "done" | "error";
+          progress: number;
+          error?: string;
+        };
+        if (st.status === "error") {
+          throw new Error(st.error || "Render failed on server");
+        }
+        setStatus({
+          kind: "working",
+          message:
+            st.status === "queued"
+              ? "Queued…"
+              : `Rendering frames… ${Math.round(st.progress * 100)}%`,
+          progress: st.progress,
+        });
+        if (st.status === "done") break;
+      }
+
+      // download file
+      const fileRes = await fetch(`/api/render-jobs/${jobId}/file`);
+      if (!fileRes.ok) {
+        throw new Error(`Download failed (HTTP ${fileRes.status})`);
+      }
+      const blob = await fileRes.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -429,6 +489,11 @@ export default function StudioPage() {
               ))}
             </div>
           </div>
+          <ThemeRow
+            theme={project.theme ?? DEFAULT_THEME}
+            onSlotChange={setThemeSlot}
+            onPreset={applyThemePreset}
+          />
         </div>
 
         <div className={styles.exportGroup}>
@@ -464,7 +529,9 @@ export default function StudioPage() {
             disabled={status.kind === "working"}
             type="button"
           >
-            {status.kind === "working" ? "Rendering…" : "Export MP4"}
+            {status.kind === "working"
+              ? `Rendering ${Math.round((status.progress ?? 0) * 100)}%`
+              : "Export MP4"}
           </button>
         </div>
       </div>
@@ -562,6 +629,16 @@ export default function StudioPage() {
               : ""
           }`}>
             {status.message}
+            {status.kind === "working" && (
+              <div className={styles.progressWrap} aria-label="Render progress">
+                <div
+                  className={styles.progressFill}
+                  style={{
+                    width: `${Math.round((status.progress ?? 0) * 100)}%`,
+                  }}
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -782,11 +859,13 @@ function TextLayerFields({
       </div>
       <SliderRow label="Size (px)" min={12} max={400} step={2}
         value={layer.fontSize} onChange={(v) => onChange("fontSize", v)} />
-      <div className={styles.row}>
-        <label>Color</label>
-        <input type="color" value={layer.color}
-          onChange={(e) => onChange("color", e.target.value)} />
-      </div>
+      <ColorRoleRow
+        label="Color"
+        role={layer.colorRole}
+        custom={layer.color}
+        onRoleChange={(r) => onChange("colorRole", r)}
+        onCustomChange={(c) => onChange("color", c)}
+      />
       <div className={styles.row}>
         <label>Align</label>
         <div className={styles.btnGroup}>
@@ -822,11 +901,13 @@ function ShapeLayerFields({
           ))}
         </div>
       </div>
-      <div className={styles.row}>
-        <label>Fill</label>
-        <input type="color" value={layer.fill}
-          onChange={(e) => onChange("fill", e.target.value)} />
-      </div>
+      <ColorRoleRow
+        label="Fill"
+        role={layer.fillRole}
+        custom={layer.fill}
+        onRoleChange={(r) => onChange("fillRole", r)}
+        onCustomChange={(c) => onChange("fill", c)}
+      />
       {layer.shape === "rect" && (
         <SliderRow label="Radius" min={0} max={100} step={1}
           value={layer.borderRadius} onChange={(v) => onChange("borderRadius", v)} />
@@ -900,6 +981,117 @@ function SliderRow({
       <span className={styles.sliderValue}>
         {Number.isInteger(step) ? value : Math.round(value * 100) / 100}
       </span>
+    </div>
+  );
+}
+
+// ---------- Theme picker ----------
+
+const THEME_SLOTS: Array<{ key: keyof Theme; label: string }> = [
+  { key: "primary", label: "Primary" },
+  { key: "secondary", label: "Secondary" },
+  { key: "accent", label: "Accent" },
+  { key: "text", label: "Text" },
+  { key: "background", label: "Background" },
+];
+
+function ThemeRow({
+  theme,
+  onSlotChange,
+  onPreset,
+}: {
+  theme: Theme;
+  onSlotChange: (slot: keyof Theme, value: string) => void;
+  onPreset: (id: string) => void;
+}) {
+  return (
+    <div className={styles.themeRow}>
+      <span className={styles.themeLabel}>Theme</span>
+      <div className={styles.themeSwatches}>
+        {THEME_SLOTS.map((s) => (
+          <label key={s.key} className={styles.themeSwatch} title={s.label}>
+            <input
+              type="color"
+              value={theme[s.key]}
+              onChange={(e) => onSlotChange(s.key, e.target.value)}
+            />
+            <span
+              className={styles.themeSwatchDot}
+              style={{ backgroundColor: theme[s.key] }}
+            />
+            <span className={styles.themeSwatchLabel}>{s.label}</span>
+          </label>
+        ))}
+      </div>
+      <div className={styles.themePresets}>
+        {THEME_PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={styles.themePresetChip}
+            onClick={() => onPreset(p.id)}
+            title={p.label}
+          >
+            <span
+              className={styles.themePresetDots}
+              style={{
+                background: `linear-gradient(90deg, ${p.theme.primary}, ${p.theme.secondary}, ${p.theme.accent})`,
+              }}
+            />
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Color role picker for layers ----------
+
+const COLOR_ROLE_OPTIONS: ColorRole[] = colorRoleSchema._def.innerType.options;
+
+function ColorRoleRow({
+  label,
+  role,
+  custom,
+  onRoleChange,
+  onCustomChange,
+}: {
+  label: string;
+  role: ColorRole | undefined;
+  custom: string;
+  onRoleChange: (r: ColorRole) => void;
+  onCustomChange: (c: string) => void;
+}) {
+  const activeRole: ColorRole = role ?? "custom";
+  return (
+    <div className={styles.row}>
+      <label>{label}</label>
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <select
+          value={activeRole}
+          onChange={(e) => onRoleChange(e.target.value as ColorRole)}
+          style={{ flex: 1 }}
+        >
+          {COLOR_ROLE_OPTIONS.map((r) => (
+            <option key={r} value={r}>
+              {r === "custom" ? "Custom" : `Theme · ${r}`}
+            </option>
+          ))}
+        </select>
+        <input
+          type="color"
+          value={custom}
+          onChange={(e) => onCustomChange(e.target.value)}
+          disabled={activeRole !== "custom"}
+          style={{ opacity: activeRole === "custom" ? 1 : 0.4 }}
+          title={
+            activeRole === "custom"
+              ? "Custom color"
+              : "Switch to Custom to edit this color"
+          }
+        />
+      </div>
     </div>
   );
 }

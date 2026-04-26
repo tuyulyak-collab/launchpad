@@ -46,6 +46,84 @@ export type ShapeKind = z.infer<typeof shapeKindSchema>;
 
 export const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
+export const themeSchema = z.object({
+  primary: hexColor,
+  secondary: hexColor,
+  accent: hexColor,
+  text: hexColor,
+  background: hexColor,
+});
+export type Theme = z.infer<typeof themeSchema>;
+
+export const DEFAULT_THEME: Theme = {
+  primary: "#38bdf8",
+  secondary: "#a78bfa",
+  accent: "#f59e0b",
+  text: "#ffffff",
+  background: "#0f172a",
+};
+
+export const THEME_PRESETS: Array<{ id: string; label: string; theme: Theme }> = [
+  {
+    id: "midnight",
+    label: "Midnight",
+    theme: {
+      primary: "#38bdf8",
+      secondary: "#a78bfa",
+      accent: "#f59e0b",
+      text: "#ffffff",
+      background: "#0f172a",
+    },
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    theme: {
+      primary: "#f97316",
+      secondary: "#ec4899",
+      accent: "#facc15",
+      text: "#ffffff",
+      background: "#1e1b4b",
+    },
+  },
+  {
+    id: "mint",
+    label: "Mint",
+    theme: {
+      primary: "#10b981",
+      secondary: "#06b6d4",
+      accent: "#f472b6",
+      text: "#f8fafc",
+      background: "#042f2e",
+    },
+  },
+  {
+    id: "paper",
+    label: "Paper",
+    theme: {
+      primary: "#1d4ed8",
+      secondary: "#b91c1c",
+      accent: "#f59e0b",
+      text: "#0f172a",
+      background: "#f8fafc",
+    },
+  },
+];
+
+export const colorRoleSchema = z
+  .enum(["custom", "primary", "secondary", "accent", "text", "background"])
+  .default("custom");
+export type ColorRole = z.infer<typeof colorRoleSchema>;
+
+export function resolveColor(
+  theme: Theme,
+  role: ColorRole | undefined,
+  custom: string,
+): string {
+  if (!role || role === "custom") return custom;
+  return theme[role];
+}
+
 const baseLayer = z.object({
   id: z.string(),
   name: z.string().min(1).max(60),
@@ -68,6 +146,7 @@ export const textLayerSchema = baseLayer.extend({
   fontWeight: z.number().int().min(100).max(900),
   fontSize: z.number().min(8).max(400),
   color: hexColor,
+  colorRole: colorRoleSchema.optional(),
   textAlign: z.enum(["left", "center", "right"]),
   lineHeight: z.number().min(0.7).max(3),
   letterSpacing: z.number().min(-10).max(30),
@@ -77,6 +156,7 @@ export const shapeLayerSchema = baseLayer.extend({
   type: z.literal("shape"),
   shape: shapeKindSchema,
   fill: hexColor,
+  fillRole: colorRoleSchema.optional(),
   borderRadius: z.number().min(0).max(100),
   borderWidth: z.number().min(0).max(40),
   borderColor: hexColor,
@@ -117,6 +197,7 @@ export const studioProjectSchema = z.object({
   aspect: aspectSchema,
   resolution: resolutionSchema,
   fps: fpsSchema,
+  theme: themeSchema.optional(),
   scenes: z.array(sceneSchema).min(1).max(10),
 });
 export type StudioProject = z.infer<typeof studioProjectSchema>;
@@ -217,6 +298,7 @@ export const TEMPLATES: Array<{
       aspect,
       resolution: "1080p",
       fps: 30,
+      theme: { ...DEFAULT_THEME },
       scenes: [
         {
           id: uid("sc"),
@@ -233,6 +315,7 @@ export const TEMPLATES: Array<{
               width: 8,
               height: 1,
               fill: "#38bdf8",
+              fillRole: "primary",
               borderRadius: 2,
               animationIn: "slideLeft",
               animationInDurationFrames: 20,
@@ -248,6 +331,7 @@ export const TEMPLATES: Array<{
               fontWeight: 700,
               fontSize: 28,
               color: "#38bdf8",
+              colorRole: "primary",
               letterSpacing: 6,
               animationIn: "fadeIn",
               animationInDelayFrames: 8,
@@ -255,6 +339,7 @@ export const TEMPLATES: Array<{
             mkText({
               name: "Headline",
               text: "Introducing something new.",
+              colorRole: "text",
               x: 10,
               y: 45,
               width: 80,
@@ -373,6 +458,7 @@ export const TEMPLATES: Array<{
       aspect,
       resolution: "1080p",
       fps: 30,
+      theme: { ...DEFAULT_THEME },
       scenes: [
         {
           id: uid("sc"),
@@ -536,6 +622,7 @@ export const TEMPLATES: Array<{
       aspect,
       resolution: "1080p",
       fps: 30,
+      theme: { ...DEFAULT_THEME },
       scenes: [
         {
           id: uid("sc"),
@@ -602,6 +689,7 @@ export const TEMPLATES: Array<{
       aspect,
       resolution: "1080p",
       fps: 30,
+      theme: { ...DEFAULT_THEME },
       scenes: [
         {
           id: uid("sc"),

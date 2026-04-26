@@ -1,13 +1,23 @@
 import { useVideoConfig } from "remotion";
 import { LayerAnimation } from "./LayerAnimation";
-import type { ImageLayer, Layer, ShapeLayer, TextLayer } from "./schema";
+import {
+  DEFAULT_THEME,
+  resolveColor,
+  type ImageLayer,
+  type Layer,
+  type ShapeLayer,
+  type TextLayer,
+  type Theme,
+} from "./schema";
 
 interface Props {
   layer: Layer;
+  theme?: Theme;
 }
 
-export const LayerRenderer: React.FC<Props> = ({ layer }) => {
+export const LayerRenderer: React.FC<Props> = ({ layer, theme }) => {
   const { width, height } = useVideoConfig();
+  const activeTheme = theme ?? DEFAULT_THEME;
 
   const left = (layer.x / 100) * width;
   const top = (layer.y / 100) * height;
@@ -32,15 +42,22 @@ export const LayerRenderer: React.FC<Props> = ({ layer }) => {
         durationFrames={layer.animationInDurationFrames}
         baseOpacity={layer.opacity}
       >
-        {layer.type === "text" && <TextContent layer={layer} />}
-        {layer.type === "shape" && <ShapeContent layer={layer} />}
+        {layer.type === "text" && (
+          <TextContent layer={layer} theme={activeTheme} />
+        )}
+        {layer.type === "shape" && (
+          <ShapeContent layer={layer} theme={activeTheme} />
+        )}
         {layer.type === "image" && <ImageContent layer={layer} />}
       </LayerAnimation>
     </div>
   );
 };
 
-const TextContent: React.FC<{ layer: TextLayer }> = ({ layer }) => (
+const TextContent: React.FC<{ layer: TextLayer; theme: Theme }> = ({
+  layer,
+  theme,
+}) => (
   <div
     style={{
       width: "100%",
@@ -48,7 +65,7 @@ const TextContent: React.FC<{ layer: TextLayer }> = ({ layer }) => (
       display: "flex",
       flexDirection: "column",
       justifyContent: "center",
-      color: layer.color,
+      color: resolveColor(theme, layer.colorRole, layer.color),
       fontFamily: `"${layer.fontFamily}", system-ui, sans-serif`,
       fontWeight: layer.fontWeight,
       fontSize: layer.fontSize,
@@ -63,11 +80,15 @@ const TextContent: React.FC<{ layer: TextLayer }> = ({ layer }) => (
   </div>
 );
 
-const ShapeContent: React.FC<{ layer: ShapeLayer }> = ({ layer }) => {
+const ShapeContent: React.FC<{ layer: ShapeLayer; theme: Theme }> = ({
+  layer,
+  theme,
+}) => {
+  const fill = resolveColor(theme, layer.fillRole, layer.fill);
   const common: React.CSSProperties = {
     width: "100%",
     height: "100%",
-    backgroundColor: layer.fill,
+    backgroundColor: fill,
     border:
       layer.borderWidth > 0
         ? `${layer.borderWidth}px solid ${layer.borderColor}`
@@ -93,7 +114,7 @@ const ShapeContent: React.FC<{ layer: ShapeLayer }> = ({ layer }) => {
         style={{
           width: "100%",
           height: Math.max(2, layer.borderWidth || 4),
-          backgroundColor: layer.fill,
+          backgroundColor: fill,
           borderRadius: 999,
         }}
       />

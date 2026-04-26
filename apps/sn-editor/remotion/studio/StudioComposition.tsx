@@ -34,6 +34,7 @@ export const StudioComposition: React.FC<StudioProject> = (project) => {
             scene={scene}
             startFrame={startFrame}
             durationInFrames={d}
+            theme={project.theme}
           />
         );
       })}

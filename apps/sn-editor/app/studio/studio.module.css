@@ -278,6 +278,125 @@
 .statusError { color: #ef4444; }
 .statusWorking { color: #38bdf8; }
 
+.progressWrap {
+  margin-top: 6px;
+  width: 100%;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #22d3ee, #06b6d4);
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.themeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #1e293b;
+}
+
+.themeLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #64748b;
+  text-transform: uppercase;
+  min-width: 44px;
+}
+
+.themeSwatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.themeSwatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: #111827;
+  font-size: 10px;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color 120ms;
+}
+
+.themeSwatch:hover {
+  border-color: #38bdf8;
+}
+
+.themeSwatch input[type="color"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.themeSwatchDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.themeSwatchLabel {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.themePresets {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.themePresetChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: #0b1120;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms;
+}
+
+.themePresetChip:hover {
+  border-color: #38bdf8;
+  color: #e2e8f0;
+}
+
+.themePresetDots {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
 .propsPanel {
   padding: 12px 16px;
   display: flex;
