@@ -103,12 +103,36 @@ title, subtitle, features, CTA, and duration.
 
 ---
 
+## SN Video Editor (visual editor with live preview)
+
+A second, more powerful UI: sidebar settings on the left and right, a live
+Remotion `<Player>` preview in the middle, and a one-click **Export MP4**
+button that runs the Remotion renderer on the server.
+
+```bash
+# 1. Install dependencies (once)
+pnpm install
+
+# 2. Start the SN Video Editor
+pnpm editor
+```
+
+Open <http://localhost:4020>. Change any input on either sidebar — the preview
+updates instantly. Click **Export MP4** to render and download the video.
+
+Unlike the SN Video Generator (which scaffolds a new `videos/<name>/` project
+for each video), the editor keeps a single composition parameterized by props
+and exports directly to MP4, no disk scaffolding required.
+
+---
+
 ## Project Structure
 
 ```
 launchpad/
 ├── apps/
-│   └── sn-video-generator/ # Beginner-friendly web UI (pnpm sn)
+│   ├── sn-video-generator/ # Beginner-friendly web UI (pnpm sn)
+│   └── sn-editor/          # Visual editor with live preview (pnpm editor)
 ├── packages/
 │   ├── shared/             # Reusable components (FadeIn, SlideUp, TextReveal)
 │   └── assets/             # Brand assets (colors, fonts, sounds)
