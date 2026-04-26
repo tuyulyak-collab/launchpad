@@ -1,0 +1,32 @@
+{
+  "name": "@launchpad/sn-editor",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 4020",
+    "build": "next build",
+    "start": "next start --port 4020",
+    "remotion": "remotion studio",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@launchpad/shared": "workspace:*",
+    "@launchpad/assets": "workspace:*",
+    "@remotion/bundler": "4.0.407",
+    "@remotion/cli": "4.0.407",
+    "@remotion/google-fonts": "4.0.407",
+    "@remotion/player": "4.0.407",
+    "@remotion/renderer": "4.0.407",
+    "next": "16.0.10",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.407",
+    "zod": "3.22.3"
+  },
+  "devDependencies": {
+    "@types/node": "20.12.14",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

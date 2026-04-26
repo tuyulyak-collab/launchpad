@@ -1,0 +1,162 @@
+.shell {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  min-height: 100vh;
+  gap: 0;
+}
+
+.sidebar {
+  background: #0f172a;
+  padding: 24px 20px;
+  border-right: 1px solid #1e293b;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+
+.sidebar + .stage + .sidebar {
+  border-right: none;
+  border-left: 1px solid #1e293b;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.playerWrap {
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: var(--aspect-ratio, 16 / 9);
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin: 0 0 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field label {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field select,
+.field textarea {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  padding: 8px 10px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.field input[type="color"] {
+  background: transparent;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  width: 100%;
+  height: 36px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.aspectRow {
+  display: flex;
+  gap: 6px;
+}
+
+.aspectRow button {
+  flex: 1;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 8px 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.aspectRow button[aria-pressed="true"] {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: white;
+}
+
+.exportBtn {
+  width: 100%;
+  background: #22c55e;
+  border: none;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 12px 0;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.exportBtn:disabled {
+  background: #475569;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+  min-height: 16px;
+}
+
+.status.error {
+  color: #f87171;
+}
+
+.status.success {
+  color: #4ade80;
+}
+
+.meta {
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #1e293b;
+  }
+  .playerWrap {
+    max-width: 100%;
+  }
+}

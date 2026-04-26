@@ -2,3 +2,4 @@ packages:
   - "packages/*"
   - "videos/*"
   - "!videos/_template"
+  - "apps/*"

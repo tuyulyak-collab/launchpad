@@ -9,6 +9,8 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "create-video": "tsx scripts/create-video.ts",
+    "sn": "pnpm --filter @launchpad/sn-video-generator dev",
+    "editor": "pnpm --filter @launchpad/sn-editor dev",
     "remotion": "turbo run remotion",
     "render": "turbo run render",
     "deploy": "turbo run deploy"
