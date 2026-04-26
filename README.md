@@ -126,6 +126,45 @@ and exports directly to MP4, no disk scaffolding required.
 
 ---
 
+## SN Studio (layer editor for customizable videos)
+
+A third UI that goes beyond the simple form/sidebar: a layer-based editor
+where you build your video scene by scene, layer by layer. Open it at
+<http://localhost:4020/studio> after running `pnpm editor`.
+
+Features:
+
+- **Idea panel** at the top — jot down the concept of the video in plain text,
+  then pick a starter template (Promo, Tutorial, Quote, Announcement) to
+  auto-fill scenes and animations.
+- **Scenes list** — add / duplicate / reorder / delete scenes. Set per-scene
+  background color, duration, and scene-in transition (`none`, `fade`).
+- **Layers list** per scene — add **Text**, **Shape** (rect / circle / line),
+  or **Image** layers. Reorder with ↑ / ↓, delete with ✕.
+- **Properties panel** (right side) — for the selected layer, edit:
+  - Position (X/Y) and size (W/H) as % of the composition
+  - Rotation and opacity
+  - Font family (8 Google Fonts), weight, size, color, alignment, line height,
+    letter-spacing (text layers)
+  - Fill, border radius, border width/color (shape layers)
+  - Object fit and border radius (image layers)
+  - Animation **in**: `fadeIn`, `slideUp`/`Down`/`Left`/`Right`, `scaleIn`,
+    `blurIn`, `textReveal`, `springBounce`, plus per-layer delay & duration
+    in frames
+- **Export controls** in the top bar — pick **aspect** (`16:9` / `9:16` /
+  `1:1`), **resolution** (`720p` / `1080p` / `4K`), and **FPS** (`24` / `30` /
+  `60`). Click **Export MP4** to render and download via the same
+  `/api/render` server route used by the simple editor.
+- **Save .json / Load .json** — persist your entire project (idea + scenes +
+  layers + settings) to a local file and reload it later.
+
+SN Studio is intended as a code-free approximation of an After Effects-style
+layered motion graphics editor. It does **not** implement a true keyframe
+timeline, masks, or expressions — for those, drop back into Remotion
+components directly.
+
+---
+
 ## Project Structure
 
 ```

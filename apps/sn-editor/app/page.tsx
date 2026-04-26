@@ -85,7 +85,21 @@ export default function EditorPage() {
     <main className={styles.shell}>
       {/* Left sidebar: content */}
       <aside className={styles.sidebar}>
-        <h2 className={styles.title}>Content</h2>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <h2 className={styles.title} style={{ margin: 0 }}>Content</h2>
+          <a
+            href="/studio"
+            style={{
+              fontSize: 12,
+              color: "#38bdf8",
+              textDecoration: "none",
+              fontWeight: 700,
+              letterSpacing: 1,
+            }}
+          >
+            Open SN Studio →
+          </a>
+        </div>
         <div className={styles.field}>
           <label htmlFor="title">Title</label>
           <input
